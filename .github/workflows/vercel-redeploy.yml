@@ -1,0 +1,31 @@
+name: Vercel Redeploy
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "client/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vercel-redeploy-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  deploy-client:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Vercel Deploy Hook (ecclothing)
+        env:
+          VERCEL_DEPLOY_HOOK_URL: ${{ secrets.VERCEL_DEPLOY_HOOK_ECCLOTHING }}
+        run: |
+          if [ -z "$VERCEL_DEPLOY_HOOK_URL" ]; then
+            echo "Missing VERCEL_DEPLOY_HOOK_ECCLOTHING secret" >&2
+            exit 1
+          fi
+          curl --fail-with-body --silent --show-error --retry 3 --retry-delay 5 -X POST "$VERCEL_DEPLOY_HOOK_URL"
+          echo ""
