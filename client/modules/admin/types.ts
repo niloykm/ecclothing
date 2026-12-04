@@ -1,4 +1,4 @@
-export interface AdminUser extends Record<string, any> {
+export interface AdminUser extends Record<string, unknown> {
   id: string
   email: string
   role: "admin" | "moderator"

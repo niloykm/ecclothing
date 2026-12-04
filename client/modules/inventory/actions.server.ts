@@ -2,31 +2,37 @@
 
 import type { Variant, StockInfo } from "./types";
 
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL || "http://127.0.0.1:4000";
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "";
 
 async function fetchFromAPI<T>(
   endpoint: string,
   options?: RequestInit
-): Promise<{ data?: T; error?: any }> {
+): Promise<{ data?: T; error?: { message: string; code?: string } }> {
+  if (!API_BASE_URL) {
+    return { error: { message: "Backend URL not configured" } };
+  }
+
   try {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 1500);
     const response = await fetch(`${API_BASE_URL}${endpoint}`, {
       headers: {
         "Content-Type": "application/json",
         ...options?.headers,
       },
+      signal: controller.signal,
       ...options,
     });
+    clearTimeout(timeoutId);
 
     if (!response.ok) {
-      const error = await response.json();
-      return { error };
+      const error = await response.json().catch(() => ({ message: "Request failed" }));
+      return { error: { message: error?.message || "Request failed", code: error?.code } };
     }
 
     const data = await response.json();
     return { data };
-  } catch (error) {
-    console.error(`[v0] API Error at ${endpoint}:`, error);
+  } catch {
     return { error: { message: "Failed to connect to server" } };
   }
 }

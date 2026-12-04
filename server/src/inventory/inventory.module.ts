@@ -2,9 +2,12 @@ import { Module } from "@nestjs/common";
 import { InventoryService } from "./inventory.service";
 import { InventoryController } from "./inventory.controller";
 import { InventoryCompatController } from "./inventory.compat.controller";
+import { AuthModule } from "../auth/auth.module";
 
 @Module({
+  imports: [AuthModule],
   providers: [InventoryService],
   controllers: [InventoryController, InventoryCompatController],
+  exports: [InventoryService],
 })
 export class InventoryModule {}

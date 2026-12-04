@@ -60,7 +60,9 @@ export default function RootLayout({
           <Header />
           <main className="flex flex-col min-h-screen">{children}</main>
           <Footer />
-          <Analytics />
+          {process.env.NEXT_PUBLIC_ENABLE_VERCEL_ANALYTICS === "true" && (
+            <Analytics />
+          )}
         </ThemeProvider>
       </body>
     </html>

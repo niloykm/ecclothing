@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, useCallback, useMemo } from "react";
+import React, { Suspense, useEffect, useState, useCallback, useMemo } from "react";
 import { useSearchParams } from "next/navigation";
 import { useCatalog, useFilters } from "@/modules/catalog/hooks";
 import { useAddToCart } from "@/modules/cart/hooks";
@@ -8,16 +8,36 @@ import { FilterSidebar } from "@/modules/catalog/components/filter-sidebar";
 import { ProductGrid } from "@/modules/catalog/components/product-grid";
 import { SortDropdown } from "@/modules/catalog/components/sort-dropdown";
 import { SearchBar } from "@/modules/catalog/components/search-bar";
-// Fetch categories directly from backend to ensure client-side filtering works
-const CATEGORIES_ENDPOINT =
-  typeof window !== "undefined"
-    ? "http://127.0.0.1:4000/catalog/categories"
-    : undefined;
+import { getCategories } from "@/modules/catalog/actions.server";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import type { CatalogFilters } from "@/modules/catalog/types";
+import type { CatalogFilters, Category } from "@/modules/catalog/types";
 
-export default function CatalogPage() {
+const FALLBACK_CATEGORIES: Category[] = [
+  {
+    id: "1",
+    name: "Apparel",
+    slug: "apparel",
+    description: "Curated dresses, shirts, suits, and everyday denim",
+    productCount: 5,
+  },
+  {
+    id: "2",
+    name: "Footwear",
+    slug: "footwear",
+    description: "Handcrafted dress shoes, street sneakers, and runners",
+    productCount: 3,
+  },
+  {
+    id: "3",
+    name: "Accessories",
+    slug: "accessories",
+    description: "Artisan leather bags, sunglasses, opticals, and headphones",
+    productCount: 4,
+  },
+];
+
+function CatalogContent() {
   const {
     products,
     isLoading,
@@ -32,83 +52,35 @@ export default function CatalogPage() {
   } = useCatalog();
   const { addToCart } = useAddToCart();
   const { resetFilters } = useFilters();
-  const [isLoadingCategories, setIsLoadingCategories] = useState(true);
+  const [, setIsLoadingCategories] = useState(true);
   const searchParams = useSearchParams();
 
-  // Load categories on mount
+  // Load categories via Server Action with safe array validation and fallback
   useEffect(() => {
-    const FALLBACK_CATEGORIES = [
-      {
-        id: "1",
-        name: "Apparel",
-        slug: "apparel",
-        description: "Curated dresses, shirts, suits, and everyday denim",
-        productCount: 5,
-      },
-      {
-        id: "2",
-        name: "Footwear",
-        slug: "footwear",
-        description: "Handcrafted dress shoes, street sneakers, and runners",
-        productCount: 3,
-      },
-      {
-        id: "3",
-        name: "Accessories",
-        slug: "accessories",
-        description: "Artisan leather bags, sunglasses, opticals, and headphones",
-        productCount: 4,
-      },
-    ];
+    let cancelled = false;
     async function loadCategories() {
       try {
-        if (CATEGORIES_ENDPOINT) {
-          const res = await fetch(CATEGORIES_ENDPOINT, { cache: "no-store" });
-          if (res.ok) {
-            const data = await res.json();
-            setCategories(
-              data.map((c: any) => ({
-                id: c.id,
-                name: c.name,
-                slug:
-                  c.slug ?? (c.name || c.id).toLowerCase().replace(/\s+/g, "-"),
-                description: c.description,
-                productCount: c.productCount,
-              }))
-            );
-            setIsLoadingCategories(false);
-            return;
-          }
+        const result = await getCategories();
+        if (cancelled) return;
+        if (Array.isArray(result?.data) && result.data.length > 0) {
+          setCategories(result.data);
+        } else {
+          setCategories(FALLBACK_CATEGORIES);
         }
-      } catch (e) {
-        // swallow and fall back to server action/mock
+      } catch {
+        if (!cancelled) {
+          setCategories(FALLBACK_CATEGORIES);
+        }
+      } finally {
+        if (!cancelled) {
+          setIsLoadingCategories(false);
+        }
       }
-
-      // Fallback to server-side helper
-      try {
-        const result = await (
-          await import("@/modules/catalog/actions.server")
-        ).getCategories();
-        if (result?.data) setCategories(result.data as any);
-      } catch (e) {
-        // ignore
-      }
-      // If backend/server didn't provide categories, populate with fallback so UI isn't empty
-      const state = await Promise.resolve();
-      // give React a tick to ensure setCategories above runs first
-      setTimeout(() => {
-        // read current categories from store via prop value; if still empty use fallback
-        // (we don't import the store here to keep this component simple)
-        setCategories((prev: any) => {
-          try {
-            if (prev && Array.isArray(prev) && prev.length > 0) return prev;
-          } catch {}
-          return FALLBACK_CATEGORIES as any;
-        });
-      }, 0);
-      setIsLoadingCategories(false);
     }
     loadCategories();
+    return () => {
+      cancelled = true;
+    };
   }, [setCategories]);
 
   // Load products when filters change
@@ -256,7 +228,7 @@ export default function CatalogPage() {
               products={products}
               isLoading={isLoading}
               isEmpty={isEmpty}
-              onAddToCart={(product) => addToCart(product as any, 1)}
+              onAddToCart={(product) => addToCart(product, 1)}
             />
 
             {/* Pagination */}
@@ -304,5 +276,19 @@ export default function CatalogPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function CatalogPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="container mx-auto px-4 py-16 flex items-center justify-center min-h-[50vh]">
+          <div className="w-8 h-8 rounded-full border-2 border-primary border-t-transparent animate-spin" />
+        </div>
+      }
+    >
+      <CatalogContent />
+    </Suspense>
   );
 }

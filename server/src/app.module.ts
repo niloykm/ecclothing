@@ -4,9 +4,17 @@ import { AppService } from "./app.service";
 import { CatalogModule } from "./catalog/catalog.module";
 import { EngagementModule } from "./engagement/engagement.module";
 import { InventoryModule } from "./inventory/inventory.module";
+import { AuthModule } from "./auth/auth.module";
+import { AdminModule } from "./admin/admin.module";
 
 @Module({
-  imports: [CatalogModule, EngagementModule, InventoryModule],
+  imports: [
+    AuthModule,
+    AdminModule,
+    CatalogModule,
+    EngagementModule,
+    InventoryModule,
+  ],
   controllers: [AppController],
   providers: [AppService],
 })

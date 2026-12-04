@@ -14,10 +14,12 @@ export interface VariantOption {
 
 export interface StockInfo {
   productId: string
-  inStock: boolean
-  totalStock: number
-  lowStock: boolean
-  reorderLevel: number
+  inStock?: boolean
+  available: boolean
+  stock: number
+  totalStock?: number
+  lowStock?: boolean
+  reorderLevel?: number
 }
 
 export interface InventoryError {

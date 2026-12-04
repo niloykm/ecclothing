@@ -63,7 +63,7 @@ export const useCatalogStore = create<CatalogState>()(
         set((state) => {
           const keys = Object.keys(newFilters) as (keyof CatalogFilters)[];
           const changed = keys.some(
-            (k) => (state.filters as any)[k] !== (newFilters as any)[k]
+            (k) => state.filters[k] !== newFilters[k]
           );
           if (!changed) return state;
           return {
@@ -71,9 +71,10 @@ export const useCatalogStore = create<CatalogState>()(
           };
         }),
       setCategories: (categories) =>
-        set((state) =>
-          state.categories === categories ? state : { categories }
-        ),
+        set((state) => {
+          if (!Array.isArray(categories)) return state;
+          return state.categories === categories ? state : { categories };
+        }),
       setTotalProducts: (total) =>
         set((state) =>
           state.totalProducts === total ? state : { totalProducts: total }

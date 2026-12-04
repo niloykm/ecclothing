@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { Injectable, NotFoundException } from "@nestjs/common";
 import { AppDataSource } from "../data-source";
 import { Product } from "../entities/product.entity";
 import { enqueueJob } from "../queue/queue.service";
@@ -12,7 +12,7 @@ export class InventoryService {
 
   async updateStock(productId: string, newCount: number) {
     const p = await this.productRepo.findOneBy({ id: productId });
-    if (!p) throw new Error("Product not found");
+    if (!p) throw new NotFoundException("Product not found");
     const prev = p.stock || 0;
     p.stock = newCount;
     await this.productRepo.save(p);

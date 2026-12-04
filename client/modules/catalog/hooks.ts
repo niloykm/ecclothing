@@ -33,7 +33,7 @@ export function useProducts() {
 
         const keys = Object.keys(mergedFilters) as (keyof CatalogFilters)[];
         const different = keys.some(
-          (k) => (state.filters as any)[k] !== (mergedFilters as any)[k]
+          (k) => state.filters[k] !== mergedFilters[k]
         );
         if (different) {
           state.setFilters(mergedFilters);

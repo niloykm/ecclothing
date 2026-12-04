@@ -8,8 +8,7 @@ import type {
   CatalogError,
 } from "./types";
 
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL || "http://127.0.0.1:4000";
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "";
 
 const MOCK_PRODUCTS: Product[] = [
   {
@@ -243,9 +242,19 @@ async function fetchFromAPI<T>(
   endpoint: string,
   options?: RequestInit
 ): Promise<{ data?: T; error?: CatalogError; usedMockData?: boolean }> {
+  if (!API_BASE_URL) {
+    return {
+      error: {
+        code: "NO_BACKEND",
+        message: "Backend URL not configured, using catalog fallback.",
+      },
+      usedMockData: true,
+    };
+  }
+
   try {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 5000); // 5 second timeout
+    const timeoutId = setTimeout(() => controller.abort(), 1500);
 
     const response = await fetch(`${API_BASE_URL}${endpoint}`, {
       headers: {
@@ -259,7 +268,9 @@ async function fetchFromAPI<T>(
     clearTimeout(timeoutId);
 
     if (!response.ok) {
-      const error = await response.json();
+      const error = await response
+        .json()
+        .catch(() => ({ code: "UNKNOWN_ERROR", message: "Request failed" }));
       return {
         error: {
           code: error.code || "UNKNOWN_ERROR",
@@ -270,8 +281,7 @@ async function fetchFromAPI<T>(
 
     const data = await response.json();
     return { data };
-  } catch (error) {
-    console.error(`[v0] API Error at ${endpoint}:`, error);
+  } catch {
     return {
       error: {
         code: "NETWORK_ERROR",
@@ -446,13 +456,21 @@ export async function searchProducts(query: string, limit = 10) {
 // Get all categories
 export async function getCategories() {
   // Try legacy compat route first, then API route, then fallback to mock data.
+  interface RawCategory {
+    id: string;
+    name?: string;
+    slug?: string;
+    description?: string;
+    image?: string;
+    productCount?: number;
+  }
   const tryEndpoints = ["/catalog/categories", "/api/catalog/categories"];
   for (const ep of tryEndpoints) {
-    const res = await fetchFromAPI<any[]>(ep);
-    if (res.data) {
-      const categories = res.data.map((c: any) => ({
+    const res = await fetchFromAPI<RawCategory[]>(ep);
+    if (Array.isArray(res.data)) {
+      const categories: Category[] = res.data.map((c) => ({
         id: c.id,
-        name: c.name,
+        name: c.name ?? c.id,
         slug:
           c.slug ??
           (typeof c.name === "string"

@@ -1,4 +1,9 @@
-import { Injectable } from "@nestjs/common";
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from "@nestjs/common";
 import { AppDataSource } from "../data-source";
 import { Wishlist } from "../entities/wishlist.entity";
 import { Reaction } from "../entities/reaction.entity";
@@ -51,7 +56,9 @@ export class EngagementService {
       user_id: userId,
       product_id: productId,
     });
-    if (existing) throw new Error("You already reacted to this product");
+    if (existing) {
+      throw new ConflictException("You already reacted to this product");
+    }
     const r = this.reactionRepo.create({
       user_id: userId,
       product_id: productId,
@@ -62,7 +69,9 @@ export class EngagementService {
   }
 
   async addComment(userId: string, productId: string, text: string) {
-    if (text.length > 500) throw new Error("Comment too long");
+    if (text.length > 500) {
+      throw new BadRequestException("Comment too long");
+    }
     const c = this.commentRepo.create({
       user_id: userId,
       product_id: productId,
@@ -89,8 +98,8 @@ export class EngagementService {
     productId: string;
   }) {
     const product = await this.productRepo.findOneBy({ id: productId });
-    if (!product) throw new Error("Product not found");
-    if (product.stock > 0) throw new Error("Stock is available");
+    if (!product) throw new NotFoundException("Product not found");
+    if (product.stock > 0) throw new BadRequestException("Stock is available");
     // prevent duplicate for same email/user+product
     const existing = email
       ? await this.stockReqRepo.findOneBy({ email, product_id: productId })

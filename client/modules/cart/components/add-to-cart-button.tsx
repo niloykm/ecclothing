@@ -16,7 +16,6 @@ interface AddToCartButtonProps {
 
 export function AddToCartButton({
   product,
-  variants,
   size = "md",
   showQuantitySelector = true,
 }: AddToCartButtonProps) {
@@ -47,7 +46,7 @@ export function AddToCartButton({
     setIsAdding(false);
   };
 
-  const btnSize = (size === "md" ? "default" : size) as any;
+  const btnSize: "sm" | "default" | "lg" = size === "md" ? "default" : size;
 
   if (showQuantitySelector) {
     return (
@@ -56,7 +55,7 @@ export function AddToCartButton({
           value={quantity}
           onChange={setQuantity}
           max={product.stock || 999}
-          size={btnSize}
+          size={size}
         />
         <Button
           size={btnSize}

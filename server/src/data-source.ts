@@ -5,6 +5,7 @@ import { Wishlist } from "./entities/wishlist.entity";
 import { Reaction } from "./entities/reaction.entity";
 import { Comment } from "./entities/comment.entity";
 import { StockRequest } from "./entities/stock-request.entity";
+import { User } from "./entities/user.entity";
 
 // If DB_HOST is provided, use Postgres (for Docker/devops). Otherwise fall back to SQLite for
 // local development so the user can run the server without Docker.
@@ -22,7 +23,7 @@ export async function initializeDataSource(): Promise<DataSource> {
       database: process.env.SQLITE_FILE || "dev.sqlite",
       synchronize: true,
       logging: false,
-      entities: [Category, Product, Wishlist, Reaction, Comment, StockRequest],
+      entities: [Category, Product, Wishlist, Reaction, Comment, StockRequest, User],
     });
     await sqliteDs.initialize();
     AppDataSource = sqliteDs;
@@ -56,7 +57,7 @@ export async function initializeDataSource(): Promise<DataSource> {
       database: process.env.SQLITE_FILE || "dev.sqlite",
       synchronize: true,
       logging: false,
-      entities: [Category, Product, Wishlist, Reaction, Comment, StockRequest],
+      entities: [Category, Product, Wishlist, Reaction, Comment, StockRequest, User],
     });
     await sqliteDs.initialize();
     AppDataSource = sqliteDs;

@@ -6,8 +6,14 @@ import * as ResizablePrimitive from "react-resizable-panels";
 
 import { cn } from "@/lib/utils";
 
-function ResizablePanelGroup({ className, ...props }: any) {
-  const C = (ResizablePrimitive as any).PanelGroup;
+type PrimitiveRecord = Record<string, React.ComponentType<Record<string, unknown>>>;
+const primitives = ResizablePrimitive as unknown as PrimitiveRecord;
+
+function ResizablePanelGroup({
+  className,
+  ...props
+}: React.ComponentPropsWithoutRef<"div"> & Record<string, unknown>) {
+  const C = primitives.PanelGroup;
   return (
     <C
       data-slot="resizable-panel-group"
@@ -20,13 +26,20 @@ function ResizablePanelGroup({ className, ...props }: any) {
   );
 }
 
-function ResizablePanel({ ...props }: any) {
-  const C = (ResizablePrimitive as any).Panel;
+function ResizablePanel({
+  ...props
+}: React.ComponentPropsWithoutRef<"div"> & Record<string, unknown>) {
+  const C = primitives.Panel;
   return <C data-slot="resizable-panel" {...props} />;
 }
 
-function ResizableHandle({ withHandle, className, ...props }: any) {
-  const C = (ResizablePrimitive as any).PanelResizeHandle;
+function ResizableHandle({
+  withHandle,
+  className,
+  ...props
+}: React.ComponentPropsWithoutRef<"div"> &
+  Record<string, unknown> & { withHandle?: boolean }) {
+  const C = primitives.PanelResizeHandle;
   return (
     <C
       data-slot="resizable-handle"

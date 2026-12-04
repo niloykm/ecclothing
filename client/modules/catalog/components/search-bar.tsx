@@ -1,10 +1,9 @@
 "use client"
 
-import { useState, useCallback } from "react"
+import { useState, useRef, useEffect } from "react"
 import { Search, X } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
-import { debounce } from "@/lib/utils"
 
 interface SearchBarProps {
   onSearch?: (query: string) => void
@@ -13,20 +12,24 @@ interface SearchBarProps {
 
 export function SearchBar({ onSearch, placeholder = "Search products..." }: SearchBarProps) {
   const [query, setQuery] = useState("")
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
-  const debouncedSearch = useCallback(
-    debounce((value: string) => {
-      onSearch?.(value)
-    }, 300),
-    [onSearch],
-  )
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current)
+    }
+  }, [])
 
   const handleChange = (value: string) => {
     setQuery(value)
-    debouncedSearch(value)
+    if (timerRef.current) clearTimeout(timerRef.current)
+    timerRef.current = setTimeout(() => {
+      onSearch?.(value)
+    }, 300)
   }
 
   const handleClear = () => {
+    if (timerRef.current) clearTimeout(timerRef.current)
     setQuery("")
     onSearch?.("")
   }

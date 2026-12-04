@@ -2,9 +2,17 @@
 
 import type { Session, SignInRequest, SignUpRequest, AuthError } from "./types"
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://127.0.0.1:4000"
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || ""
 
 async function fetchFromAPI<T>(endpoint: string, options?: RequestInit): Promise<{ data?: T; error?: AuthError }> {
+  if (!API_BASE_URL) {
+    return {
+      error: {
+        code: "NO_BACKEND",
+        message: "Backend API URL is not configured",
+      },
+    }
+  }
   try {
     const response = await fetch(`${API_BASE_URL}${endpoint}`, {
       headers: {

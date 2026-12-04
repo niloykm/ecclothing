@@ -41,7 +41,7 @@ export function unslugify(slug: string): string {
     .join(" ")
 }
 
-export function debounce<T extends (...args: any[]) => any>(func: T, wait: number): (...args: Parameters<T>) => void {
+export function debounce<T extends (...args: never[]) => void>(func: T, wait: number): (...args: Parameters<T>) => void {
   let timeout: NodeJS.Timeout | null = null
 
   return function executedFunction(...args: Parameters<T>) {

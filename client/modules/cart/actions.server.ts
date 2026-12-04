@@ -2,7 +2,7 @@
 
 import type { CartItem } from "./types"
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://127.0.0.1:4000"
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || ""
 
 const MOCK_PRODUCT_STOCK: Record<string, number> = {
   "1": 45,
@@ -21,9 +21,19 @@ const MOCK_PRODUCT_STOCK: Record<string, number> = {
 
 // Validate product stock on server with fallback to mock data
 export async function validateStock(productId: string, quantity: number) {
+  if (!API_BASE_URL) {
+    const mockStock = MOCK_PRODUCT_STOCK[productId] || 10
+    const available = mockStock >= quantity
+    return {
+      available,
+      stock: mockStock,
+      error: available ? null : "Product out of stock",
+    }
+  }
+
   try {
     const controller = new AbortController()
-    const timeoutId = setTimeout(() => controller.abort(), 3000) // 3 second timeout
+    const timeoutId = setTimeout(() => controller.abort(), 1500)
 
     const response = await fetch(`${API_BASE_URL}/catalog/products/${productId}/stock`, {
       method: "POST",
@@ -43,8 +53,7 @@ export async function validateStock(productId: string, quantity: number) {
 
     const data = await response.json()
     return data
-  } catch (error) {
-    console.error("[v0] Stock validation error:", error)
+  } catch {
     const mockStock = MOCK_PRODUCT_STOCK[productId] || 10
     const available = mockStock >= quantity
 

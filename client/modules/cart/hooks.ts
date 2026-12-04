@@ -80,7 +80,7 @@ export function useAddToCart() {
           const message = res.error
             ? res.error.message || "Failed to reserve stock"
             : "Unable to reserve stock";
-          store.setError(message as any);
+          store.setError(message);
           return { success: false, error: message };
         }
 

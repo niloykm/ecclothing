@@ -95,11 +95,15 @@ function Carousel({
 
   React.useEffect(() => {
     if (!api) return
-    onSelect(api)
+    api.on('init', onSelect)
     api.on('reInit', onSelect)
     api.on('select', onSelect)
+    const rafId = requestAnimationFrame(() => onSelect(api))
 
     return () => {
+      cancelAnimationFrame(rafId)
+      api?.off('init', onSelect)
+      api?.off('reInit', onSelect)
       api?.off('select', onSelect)
     }
   }, [api, onSelect])
