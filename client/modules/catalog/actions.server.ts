@@ -388,7 +388,7 @@ export async function getProductBySlug(slug: string) {
 
   const apiResult = await fetchFromAPI<Product>(`/catalog/products/${slug}`);
 
-  if (apiResult.usedMockData) {
+  if (apiResult.usedMockData || apiResult.error || !apiResult.data) {
     const mockProduct = MOCK_PRODUCTS.find((p) => p.slug === slug);
     return {
       data: mockProduct,
