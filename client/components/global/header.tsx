@@ -6,6 +6,7 @@ import { ShoppingCart, Search, Menu, X, Moon, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useTheme } from "next-themes";
 import { useCart } from "@/modules/cart/hooks";
+import { VeloraLogo } from "@/components/global/brand-logo";
 
 export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -23,9 +24,7 @@ export default function Header() {
         <div className="flex items-center justify-between gap-4">
           {/* Logo */}
           <Link href="/" className="flex items-center gap-2 font-bold text-xl">
-            <div className="w-8 h-8 rounded-lg bg-primary text-primary-foreground flex items-center justify-center text-sm font-bold shadow-sm">
-              V
-            </div>
+            <VeloraLogo className="w-8 h-8 shrink-0" />
             <span className="hidden sm:inline tracking-tight font-extrabold">Velora</span>
           </Link>
 

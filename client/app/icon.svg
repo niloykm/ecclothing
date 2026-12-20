@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+  <style>
+    .lapel-left { fill: #4465c8; }
+    .lapel-right { fill: #2d4696; }
+    .collar { fill: #18181b; }
+    @media (prefers-color-scheme: dark) {
+      .lapel-left { fill: #6f96ff; }
+      .lapel-right { fill: #4c74e6; }
+      .collar { fill: #fafafa; }
+    }
+  </style>
+  <path class="lapel-left" d="M4 8.5L10.5 5L16 18.5V27.5L6.5 16.5L4 8.5Z" />
+  <path class="lapel-right" d="M28 8.5L21.5 5L16 18.5V27.5L25.5 16.5L28 8.5Z" />
+  <path class="collar" d="M12.6 5H19.4L16 12.6L12.6 5Z" />
+</svg>

@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { VeloraLogo } from "@/components/global/brand-logo"
 
 export default function Footer() {
   return (
@@ -8,9 +9,7 @@ export default function Footer() {
           {/* Brand */}
           <div className="space-y-4">
             <div className="flex items-center gap-2 font-bold text-lg">
-              <div className="w-8 h-8 rounded-lg bg-primary text-primary-foreground flex items-center justify-center text-sm font-bold shadow-sm">
-                V
-              </div>
+              <VeloraLogo className="w-8 h-8 shrink-0" />
               <span className="font-extrabold tracking-tight">Velora</span>
             </div>
             <p className="text-sm opacity-75">
